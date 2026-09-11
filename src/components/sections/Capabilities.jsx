@@ -142,8 +142,7 @@ export default function Capabilities() {
     <section className="border-t border-white/[0.06]">
       <div className="container-custom py-32">
         <div className="max-w-2xl">
-          <span className="eyebrow">Built-in capabilities</span>
-          <h2 className="mt-6 text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Everything, in one console.</h2>
+          <h2 className="text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Everything, in one console.</h2>
           <p className="mt-5 text-lg text-muted-foreground">From records to propagation to automation — manage your entire DNS from a single fast interface.</p>
         </div>
 

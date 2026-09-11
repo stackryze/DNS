@@ -22,8 +22,7 @@ export default function RecordTypes() {
     <section className="border-t border-white/[0.06]">
       <div className="container-custom py-32">
         <div className="max-w-2xl">
-          <span className="eyebrow">Standards-compliant</span>
-          <h2 className="mt-6 text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Every record type modern apps need.</h2>
+          <h2 className="text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Every record type modern apps need.</h2>
           <p className="mt-5 text-lg text-muted-foreground">Native support for the full record set — including the modern SVCB and HTTPS records most providers still don't offer.</p>
         </div>
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
