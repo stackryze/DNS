@@ -79,8 +79,11 @@ export default function Privacy() {
         <p>
           We retain account and service data for as long as your account is active or as needed to
           provide the Service. Operational logs and query metadata are retained for a limited period
-          for security and reliability, after which they are deleted or anonymized. When you delete
-          your account, we remove associated zones and personal data, subject to legal obligations.
+          for security and reliability, after which they are deleted or anonymized. When an account
+          is scheduled for deletion, Stackryze SSO access is deactivated, API tokens and webhooks are
+          disabled, and DNS zones are suspended for a 90-day hold period. Once the 90-day hold
+          expires, the account, SSO identity, zones, and personal data are permanently erased across
+          all Stackryze platforms, subject to legal obligations.
         </p>
       </Section>
 
