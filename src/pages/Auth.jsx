@@ -9,15 +9,28 @@ export default function Auth() {
   const location = useLocation();
   const navigate = useNavigate();
   const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState('');
   const isCallback = location.pathname === '/auth/callback';
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const errParam = params.get('error');
+    if (errParam) {
+      const errorLabels = {
+        oidc_failed: 'Single sign-on with Stackryze Auth failed to establish a session.',
+        github_auth_failed: 'GitHub sign-in failed to complete.',
+        no_account: 'No DNS account found for this login.',
+        not_verified: 'Verify your Stackryze email before signing in.',
+        no_verified_email: 'No verified email address was returned by the identity provider.',
+        auth_failed: 'Authentication failed. Start a fresh sign-in below.',
+      };
+      setAuthError(errorLabels[errParam] || errParam);
+    }
     if (isCallback) {
-      const params = new URLSearchParams(location.search);
-      if (params.get('error')) { navigate('/login', { replace: true }); return; }
+      if (errParam) { navigate(`/login?error=${encodeURIComponent(errParam)}`, { replace: true }); return; }
       localStorage.setItem('sr_auth', '1');
       navigate('/dashboard', { replace: true });
-    } else {
+    } else if (!errParam) {
       getMe()
         .then((u) => {
           if (u && (u._id || u.id || u.email)) {
@@ -31,7 +44,7 @@ export default function Auth() {
 
   const signIn = () => {
     setSigningIn(true);
-    window.location.href = `${API_URL}/auth/zitadel`;
+    window.location.href = `${API_URL}/auth/sso`;
   };
 
   if (isCallback) {
@@ -57,6 +70,12 @@ export default function Auth() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">Sign in with your Stackryze account to continue.</p>
         </div>
+
+        {authError && (
+          <div role="alert" className="mt-5 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-xs text-destructive">
+            {authError}
+          </div>
+        )}
 
         <button
           onClick={signIn}

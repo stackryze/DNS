@@ -2,14 +2,39 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001/api',
-  withCredentials: true, // send the ZITADEL session cookie (dns.sid)
+  withCredentials: true, // send the Stackryze session cookie (dns.sid)
   headers: { 'Content-Type': 'application/json' },
 });
+
+function normalizeAxiosError(error) {
+  const data = error?.response?.data;
+  if (data && typeof data === 'object') {
+    const raw = data.error ?? data.message;
+    let msg = '';
+    let code = data.errorCode || null;
+    if (typeof raw === 'string' && raw.trim()) {
+      msg = raw.trim();
+    } else if (raw && typeof raw === 'object') {
+      code = raw.code || code;
+      msg = raw.message || raw.error || '';
+      data.errorObject = raw;
+    }
+    if (msg) {
+      const formatted = code ? `${msg} (${code})` : msg;
+      data.error = formatted;
+      error.message = formatted;
+      error.errorCode = code;
+      error.traceId = data.trace_id || error.response?.headers?.['x-trace-id'] || null;
+    }
+  }
+  return error;
+}
 
 // Redirect to login on session expiry / unauthenticated.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    normalizeAxiosError(error);
     if (error.response?.status === 401) {
       const p = window.location.pathname;
       if (!p.includes('/login') && !p.includes('/signup')) {
