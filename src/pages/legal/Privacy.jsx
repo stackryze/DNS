@@ -13,7 +13,7 @@ export default function Privacy() {
         <ul className="list-disc space-y-2 pl-6">
           <li>
             <span className="text-foreground">Account information</span> — provided through our
-            single sign-on identity provider (ZITADEL) at{' '}
+            single sign-on identity provider at{' '}
             <a
               href="https://auth.stackryze.com"
               className="text-primary hover:underline"
