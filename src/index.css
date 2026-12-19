@@ -1,19 +1,16 @@
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/bricolage-grotesque";
 @import "tailwindcss";
 @import "tw-animate-css";
 
 /*
   Stackryze DNS — premium space-dark design system.
-  Display: Bricolage Grotesque · Body/UI: Geist · Data/records: Geist Mono.
+  Display & Body/UI: Geist Sans · Small text/data/records: Geist Mono.
   Single electric-indigo accent, layered atmosphere, lit panels.
 */
 
 @theme {
-  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-geist-sans, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --font-sans: var(--font-geist-sans, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--font-geist-mono, "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -39,6 +36,17 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-term: #4da3ff;
+  --color-term-bright: #85c1ff;
+  --color-term-deep: #0b2a4d;
+  --color-ink: #09090b;
+  --color-ink-2: #0f0f11;
+  --color-ink-3: #17171a;
+  --color-paper: #ececec;
+  --color-dim: #9a9a9e;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -58,38 +66,82 @@
 }
 
 :root {
-  /* Surfaces — deep space-dark with a cool indigo undertone (hue 265) */
-  --background: oklch(0.155 0.004 250);
-  --foreground: oklch(0.98 0.002 250);
-  --card: oklch(0.188 0.005 250);
-  --card-foreground: oklch(0.98 0.002 250);
-  --popover: oklch(0.178 0.005 250);
-  --popover-foreground: oklch(0.98 0.002 250);
-  --secondary: oklch(0.232 0.006 250);
-  --secondary-foreground: oklch(0.98 0.002 250);
-  --muted: oklch(0.232 0.006 250);
-  --muted-foreground: oklch(0.66 0.01 250);
-  --accent: oklch(0.255 0.007 250);
-  --accent-foreground: oklch(0.98 0.002 250);
+  /* Surfaces — match Stackryze DNS landing & login ink theme */
+  --background: #09090b;
+  --foreground: #ececec;
+  --card: #0f0f11;
+  --card-foreground: #ececec;
+  --popover: #0f0f11;
+  --popover-foreground: #ececec;
+  --secondary: #17171a;
+  --secondary-foreground: #ececec;
+  --muted: #17171a;
+  --muted-foreground: #9a9a9e;
+  --accent: #182230;
+  --accent-foreground: #ececec;
 
-  /* Brand accent — electric gold (single-accent, ClickHouse-model) */
-  --primary: oklch(0.86 0.165 92);
-  --primary-foreground: oklch(0.18 0.02 92);
-  --primary-bright: oklch(0.905 0.15 96);
+  /* Brand accent — Stackryze blue */
+  --primary: #4da3ff;
+  --primary-foreground: #0a0c0b;
+  --primary-bright: #85c1ff;
 
-  /* Semantic status — four separable hues */
+  /* Semantic status */
   --destructive: oklch(0.64 0.22 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.76 0.17 158);
-  --warning: oklch(0.72 0.16 55);
+  --destructive-foreground: #ffffff;
+  --success: #4da3ff;
+  --warning: oklch(0.76 0.16 68);
 
-  /* Hairlines / fields */
-  --border: oklch(1 0 0 / 7%);
-  --border-strong: oklch(1 0 0 / 13%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.86 0.165 92);
+  /* Crisp hairlines / fields */
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.16);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #4da3ff;
 
-  --radius: 0.75rem;
+  --radius: 0rem;
+}
+
+/* Onyx — neutral near-black for the signed-in app (no green/blue cast).
+   Set on <html> so portaled dialogs and popovers pick it up too. */
+html.onyx {
+  --color-ink: #09090b;
+  --color-ink-2: #0f0f11;
+  --color-ink-3: #17171a;
+  --color-paper: #ececec;
+  --color-dim: #9a9a9e;
+
+  --background: #09090b;
+  --foreground: #ececec;
+  --card: #0f0f11;
+  --card-foreground: #ececec;
+  --popover: #111113;
+  --popover-foreground: #ececec;
+  --secondary: #17171a;
+  --secondary-foreground: #ececec;
+  --muted: #17171a;
+  --muted-foreground: #9a9a9e;
+  --accent: #1f1f22;
+  --accent-foreground: #ececec;
+  --ring: rgb(255 255 255 / 0.4);
+  --radius: 0.625rem;
+}
+html.onyx body::before,
+html.onyx body::after {
+  display: none;
+}
+
+/* Typography of the Stackryze Account UI: plain Geist glyphs, slight negative
+   tracking, semibold sans headings (Instrument Serif only for the wordmark). */
+html.onyx body {
+  font-feature-settings: normal;
+  letter-spacing: -0.011em;
+}
+html.onyx h1,
+html.onyx h2,
+html.onyx h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
 }
 
 @layer base {
@@ -134,8 +186,7 @@
     color: var(--foreground);
   }
 
-  /* Global backdrop — subtle structural light + deep vignette + fine grain.
-     Flat, technical (no colored halo). Panels float above via contrast. */
+  /* Global backdrop — subtle blue-tinted atmosphere matching landing & login */
   body::before {
     content: "";
     position: fixed;
@@ -143,8 +194,8 @@
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(72% 48% at 50% -12%, oklch(1 0 0 / 3.5%) 0%, transparent 60%),
-      radial-gradient(120% 70% at 50% 116%, oklch(0 0 0 / 35%) 0%, transparent 72%);
+      radial-gradient(60% 42% at 50% -10%, rgb(77 163 255 / 0.05) 0%, transparent 65%),
+      radial-gradient(120% 70% at 50% 116%, rgb(0 0 0 / 0.45) 0%, transparent 72%);
   }
   body::after {
     content: "";
@@ -262,4 +313,114 @@
 
 /* Fluid easing for premium motion */
 .ease-fluid { transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* ---- Dashboard canvas: pure black background ---- */
+.dash-canvas {
+  position: relative;
+  isolation: isolate;
+  background-color: #000000;
+}
+
+/* ---- Smooth dropdown motion (Apple-style spring) ----
+   Floating layers spring open from their trigger, rows stagger in. */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.smooth-pop {
+  --pop-y: -6px;
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(--radix-select-content-transform-origin,
+    var(--radix-popover-content-transform-origin,
+    var(--radix-tooltip-content-transform-origin, top)))
+  );
+}
+.smooth-pop[data-side="top"] { --pop-y: 6px; }
+.smooth-pop[data-side="left"],
+.smooth-pop[data-side="right"] { --pop-y: 0px; }
+.smooth-pop[data-state="open"],
+.smooth-pop[data-state="delayed-open"],
+.smooth-pop[data-state="instant-open"] {
+  animation: smooth-pop-in 440ms var(--ease-spring) both;
+}
+.smooth-pop[data-state="closed"] {
+  animation: smooth-pop-out 150ms var(--ease-out-quint) both;
+}
+@keyframes smooth-pop-in {
+  from { opacity: 0; transform: translateY(var(--pop-y)) scale(0.9); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes smooth-pop-out {
+  to { opacity: 0; transform: translateY(var(--pop-y)) scale(0.96); }
+}
+
+.smooth-stagger > * {
+  animation: smooth-row-in 320ms var(--ease-out-quint) both;
+  animation-delay: 60ms;
+}
+.smooth-stagger > :nth-child(2) { animation-delay: 80ms; }
+.smooth-stagger > :nth-child(3) { animation-delay: 100ms; }
+.smooth-stagger > :nth-child(4) { animation-delay: 120ms; }
+.smooth-stagger > :nth-child(5) { animation-delay: 140ms; }
+.smooth-stagger > :nth-child(6) { animation-delay: 160ms; }
+.smooth-stagger > :nth-child(7) { animation-delay: 180ms; }
+.smooth-stagger > :nth-child(8) { animation-delay: 200ms; }
+.smooth-stagger > :nth-child(n + 9) { animation-delay: 220ms; }
+@keyframes smooth-row-in {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.smooth-dialog[data-state="open"] {
+  animation: smooth-dialog-in 480ms var(--ease-spring) both;
+}
+.smooth-dialog[data-state="closed"] {
+  animation: smooth-dialog-out 160ms var(--ease-out-quint) both;
+}
+@keyframes smooth-dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes smooth-dialog-out {
+  to { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+/* The landing/app shell squares every corner; the morphing menu keeps its
+   animated radius (driven by --dd-radius) and rounded row highlights. */
+.lp .smooth-dd { border-radius: var(--dd-radius, 0px) !important; }
+.lp .smooth-dd .smooth-dd-round { border-radius: 0.5rem !important; }
+.lp .smooth-dd .smooth-dd-pill { border-radius: 999px !important; }
+
+/* Sharp corners for the public landing & login surfaces only (keep spinners round).
+   The signed-in app (html.onyx) uses the soft radii of the Stackryze Account UI. */
+html:not(.onyx) *:not(.animate-spin),
+html:not(.onyx) *::before,
+html:not(.onyx) *::after {
+  border-radius: 0 !important;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", var(--font-display), serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Atmospheric backdrop for the signed-in app, mirroring auth.stackryze.com. */
+.app-aurora {
+  background:
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgb(77 163 255 / 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 88% 22%, rgb(255 255 255 / 0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 45% at 50% 55%, rgb(77 163 255 / 0.03) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 20% 85%, rgb(255 255 255 / 0.035) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 55% at 90% 100%, rgb(77 163 255 / 0.05) 0%, transparent 60%);
+}
+
+::selection {
+  background: var(--color-term);
+  color: var(--color-ink);
+}
 

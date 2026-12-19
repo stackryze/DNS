@@ -1,83 +1,225 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard, Globe, Settings, LogOut, Search, Command as CommandIcon, Bell,
-  Menu, Activity, ExternalLink, Heart, FileText, Github, ChevronsUpDown, User, Gauge,
+  Activity, BookOpen, Check, ChevronDown, ChevronsUpDown, Command as CommandIcon, Globe, LayoutGrid,
+  LifeBuoy, LogOut, Menu, Plus, Radar, ScrollText, Search, Server, Settings, Shield, UserCircle, X,
 } from 'lucide-react';
-import { getMe } from '../services/api';
+import { getMe, getZones } from '../services/api';
 import CommandMenu from './CommandMenu';
+import LogoMark from './app/LogoMark';
+import { AppUserContext } from './app/user-context';
 import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from './ui/sheet';
-import { Popover, PopoverTrigger, PopoverContent } from './ui/popover';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
-import { Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
+import {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+} from './ui/dropdown-menu';
 import { cn } from '../lib/utils';
 
-const NAV = [
-  { icon: LayoutDashboard, label: 'Dashboard', to: '/dashboard' },
-  { icon: Activity, label: 'DNS Checker', to: '/dns-checker' },
-  { icon: Gauge, label: 'Edge monitoring', to: '/edge' },
-  { icon: Settings, label: 'Settings', to: '/settings' },
+const ACCOUNT_URL = 'https://auth.stackryze.com/en/account';
+
+const DNS_NAV = [
+  { label: 'Overview', to: '/dashboard', icon: LayoutGrid },
+  { label: 'Zones', to: '/zones', icon: Server, match: (p) => p === '/zones' || p.startsWith('/zones/') },
+  { label: 'DNS Checker', to: '/dns-checker', icon: Radar },
+  { label: 'Edge Monitoring', to: '/edge', icon: Activity },
 ];
 
-const QUICK_LINKS = [
-  { icon: Globe, label: 'Domains', href: 'https://domain.stackryze.com' },
-  { icon: Activity, label: 'Status', href: 'https://status.stackryze.com' },
-  { icon: FileText, label: 'Docs', href: 'https://dns-docs.stackryze.com' },
-  { icon: Github, label: 'GitHub', href: 'https://github.com/stackryze/DNS' },
+const ACCOUNT_NAV = [
+  { label: 'Settings', to: '/settings', icon: Settings },
+  { label: 'Security', href: `${ACCOUNT_URL}/security`, icon: Shield },
+  { label: 'Support', href: `${ACCOUNT_URL}/support`, icon: LifeBuoy },
 ];
 
-const isActive = (pathname, to) =>
-  to === '/dashboard' ? pathname === '/dashboard' || pathname.startsWith('/zones') : pathname === to;
+const APP_NAV = [
+  { label: 'Account', href: ACCOUNT_URL, icon: UserCircle },
+  { label: 'Domains', href: 'https://domain.stackryze.com', icon: Globe },
+  { label: 'Transparency', href: 'https://ct.stackryze.com', icon: ScrollText },
+];
 
-function SidebarNav({ pathname, onNavigate }) {
+const ALL_NAV = [...DNS_NAV, ...ACCOUNT_NAV];
+
+const isActive = (item, pathname) => (item.match ? item.match(pathname) : pathname === item.to);
+const stripDot = (name = '') => name.replace(/\.$/, '');
+
+function NavLink({ item, active, onNavigate }) {
+  const Icon = item.icon;
+  const className = cn(
+    'group flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors',
+    active ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+  );
+  const content = (
+    <>
+      <Icon
+        className={cn('size-4 shrink-0 transition-colors', active ? 'text-term' : 'text-muted-foreground group-hover:text-foreground')}
+        strokeWidth={1.75}
+      />
+      {item.label}
+    </>
+  );
+
+  if (item.href) {
+    return <a href={item.href} className={className} onClick={onNavigate}>{content}</a>;
+  }
   return (
-    <nav className="flex-1 space-y-0.5">
-      {NAV.map(({ icon: Icon, label, to }) => {
-        const active = isActive(pathname, to);
-        return (
-          <Link
-            key={to}
-            to={to}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-200',
-              active ? 'bg-secondary font-medium text-foreground' : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-            )}
-          >
-            <Icon className={cn('h-[18px] w-[18px]', active && 'text-primary')} />
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
+    <Link to={item.to} className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>
+      {content}
+    </Link>
   );
 }
 
-function Brand() {
+function NavSection({ title, items, pathname, onNavigate }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 px-2 transition-opacity hover:opacity-80">
-      <img src="/stackryze_logo_white.png" alt="Stackryze" className="h-8 w-auto" />
-      <span className="font-display text-[15px] font-semibold tracking-tight">
-        Stackryze <span className="text-primary">DNS</span>
-      </span>
-    </Link>
+    <div>
+      <p className="mb-1.5 px-2.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">{title}</p>
+      <div className="space-y-0.5">
+        {items.map((item) => (
+          <NavLink key={item.label} item={item} active={!item.href && isActive(item, pathname)} onNavigate={onNavigate} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SidebarContent({ pathname, onNavigate, onSignOut }) {
+  return (
+    <div className="flex h-full flex-col">
+      <Link to="/dashboard" className="flex h-14 shrink-0 items-center gap-2.5 px-5" onClick={onNavigate}>
+        <LogoMark className="size-[22px] text-foreground" />
+        <span className="font-serif-display text-[19px] text-foreground">Stackryze DNS</span>
+      </Link>
+
+      <nav aria-label="Primary" className="flex-1 space-y-6 overflow-y-auto px-3 pt-4">
+        <NavSection title="DNS" items={DNS_NAV} pathname={pathname} onNavigate={onNavigate} />
+        <NavSection title="Account" items={ACCOUNT_NAV} pathname={pathname} onNavigate={onNavigate} />
+        <NavSection title="Apps" items={APP_NAV} pathname={pathname} onNavigate={onNavigate} />
+      </nav>
+
+      <div className="space-y-0.5 border-t border-white/[0.07] p-3">
+        <a
+          href="https://docs.stackryze.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+        >
+          <BookOpen className="size-4" strokeWidth={1.75} />
+          Documentation
+        </a>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+        >
+          <LogOut className="size-4" strokeWidth={1.75} />
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function UserAvatar({ user, className }) {
+  const initials = (user?.name || user?.username || '?').slice(0, 1).toUpperCase();
+  return (
+    <Avatar className={cn('rounded-full', className)}>
+      {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
+      <AvatarFallback className="rounded-full bg-paper font-semibold text-ink">{initials}</AvatarFallback>
+    </Avatar>
+  );
+}
+
+function UserMenu({ user, onSignOut }) {
+  const navigate = useNavigate();
+  const displayName = user?.name || user?.username || 'Account';
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="group flex h-9 max-w-[240px] items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-[13px] font-medium text-foreground outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent/60">
+        <UserAvatar user={user} className="size-7 text-xs" />
+        <span className="hidden truncate sm:inline">{displayName}</span>
+        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <div className="flex items-center gap-2.5 px-2.5 py-2">
+          <UserAvatar user={user} className="size-8 text-sm" />
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-medium text-foreground">{displayName}</p>
+            <p className="truncate text-xs text-muted-foreground">{user?.email || 'Signed in'}</p>
+          </div>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate('/settings')}><Settings /> Settings</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => { window.location.href = `${ACCOUNT_URL}/security`; }}><Shield /> Security</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => { window.location.href = ACCOUNT_URL; }}><UserCircle /> Stackryze Account</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={onSignOut}><LogOut /> Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function HeaderTitle({ pathname, zones }) {
+  const navigate = useNavigate();
+  const zoneId = pathname.startsWith('/zones/') ? pathname.split('/')[2] : null;
+
+  if (!zoneId) {
+    const title = ALL_NAV.find((n) => isActive(n, pathname))?.label ?? 'DNS';
+    return <h1 className="font-sans text-[13px] font-medium leading-normal tracking-normal text-foreground">{title}</h1>;
+  }
+
+  const current = zones.find((z) => z._id === zoneId);
+  return (
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-[13px] font-medium">
+      <Link to="/zones" className="rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:text-foreground">Zones</Link>
+      <span className="text-muted-foreground/50">/</span>
+      <DropdownMenu>
+        <DropdownMenuTrigger className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-foreground outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent/60">
+          <span className="max-w-[14rem] truncate font-mono text-[12.5px]">{current ? stripDot(current.name) : 'Zone'}</span>
+          <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel>Switch zone</DropdownMenuLabel>
+          {zones.map((z) => (
+            <DropdownMenuItem key={z._id} onSelect={() => navigate(`/zones/${z._id}`)}>
+              <Globe />
+              <span className="truncate">{stripDot(z.name)}</span>
+              {z._id === zoneId && <Check className="ml-auto !text-term" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate('/zones')}><Plus /> Add domain</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
   );
 }
 
 export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [zones, setZones] = useState([]);
+
+  useEffect(() => {
+    document.documentElement.classList.add('onyx');
+    return () => document.documentElement.classList.remove('onyx');
+  }, []);
 
   useEffect(() => {
     getMe()
       .then((u) => { setUser(u); localStorage.setItem('sr_auth', '1'); })
       .catch(() => { localStorage.removeItem('sr_auth'); navigate('/login'); });
   }, [navigate]);
+
+  const onZonePage = location.pathname.startsWith('/zones/');
+  useEffect(() => {
+    if (!onZonePage) return;
+    getZones()
+      .then((data) => setZones(data.zones || data || []))
+      .catch(() => {});
+  }, [onZonePage]);
+
+  useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -96,111 +238,90 @@ export default function Layout({ children }) {
     window.location.href = `${API_URL}/auth/logout`;
   }, []);
 
-  const displayName = user?.username || user?.name || 'Account';
-  const initials = (user?.username || user?.name || '?').slice(0, 1).toUpperCase();
-
   return (
     // translate="no": the app shell shows DNS data (record types, hostnames, values)
     // that must not be machine-translated, and page translators mutating this subtree
     // are what crash React's reconciler here.
-    <div className="flex min-h-screen font-sans text-foreground" translate="no">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground">
-        Skip to content
-      </a>
+    <AppUserContext.Provider value={user}>
+      <div className="relative flex min-h-screen w-full bg-background font-sans text-foreground antialiased" translate="no">
+        <div aria-hidden className="app-aurora pointer-events-none fixed inset-0 z-0" />
 
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card p-4 md:flex">
-        <div className="mb-8 px-1 pt-2"><Brand /></div>
-        <SidebarNav pathname={location.pathname} />
-        <div className="mt-4 border-t border-border pt-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-secondary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Avatar>
-                {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={displayName} />}
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
-                <p className="truncate font-mono text-[11px] text-muted-foreground">{user?.email || ''}</p>
-              </div>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="top" className="w-56">
-              <DropdownMenuLabel>Signed in</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => navigate('/settings')}><User /> Account settings</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => window.open('https://auth.stackryze.com', '_blank', 'noopener')}><ExternalLink /> Security (SSO)</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={handleLogout} className="text-destructive focus:text-destructive"><LogOut /> Sign out</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-paper focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink">
+          Skip to content
+        </a>
+
+        <aside className="sticky top-0 z-10 hidden h-screen w-[232px] shrink-0 border-r border-white/[0.07] bg-background/60 backdrop-blur-xl lg:block">
+          <SidebarContent pathname={location.pathname} onSignOut={handleLogout} />
+        </aside>
+
+        <AnimatePresence>
+          {drawerOpen && (
+            <>
+              <motion.div
+                className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setDrawerOpen(false)}
+              />
+              <motion.aside
+                className="fixed inset-y-0 left-0 z-50 w-[260px] border-r border-white/[0.08] bg-background lg:hidden"
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => setDrawerOpen(false)}
+                  className="absolute right-3 top-3.5 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </button>
+                <SidebarContent pathname={location.pathname} onNavigate={() => setDrawerOpen(false)} onSignOut={handleLogout} />
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
+
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] bg-background/70 px-4 backdrop-blur-xl sm:px-6">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Open menu"
+                onClick={() => setDrawerOpen(true)}
+                className="-ml-1.5 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
+              >
+                <Menu className="size-5" />
+              </button>
+              <HeaderTitle pathname={location.pathname} zones={zones} />
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                onClick={() => setCmdOpen(true)}
+                aria-label="Search"
+                className="flex h-8 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 text-[13px] text-muted-foreground transition-colors hover:border-white/15 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-48 md:pl-2.5 md:pr-1.5"
+              >
+                <Search className="size-3.5" />
+                <span className="hidden flex-1 text-left md:inline">Search…</span>
+                <kbd className="hidden items-center gap-0.5 rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] md:flex">
+                  <CommandIcon className="size-2.5" />K
+                </kbd>
+              </button>
+              <UserMenu user={user} onSignOut={handleLogout} />
+            </div>
+          </header>
+
+          <main id="main-content" className="flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
+            <div className="mx-auto w-full max-w-[1040px]">{children}</div>
+          </main>
         </div>
-      </aside>
 
-      {/* Main column */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col md:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md md:px-6">
-          <div className="flex items-center gap-2">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger className="rounded-lg p-2 text-muted-foreground hover:bg-secondary hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-                <Menu className="h-5 w-5" /><span className="sr-only">Open navigation</span>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-72">
-                <SheetTitle className="sr-only">Navigation</SheetTitle>
-                <div className="mb-6 mt-1"><Brand /></div>
-                <SidebarNav pathname={location.pathname} onNavigate={() => setMobileOpen(false)} />
-              </SheetContent>
-            </Sheet>
-
-            <nav className="hidden items-center gap-0.5 lg:flex">
-              {QUICK_LINKS.map(({ icon: Icon, label, href }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground">
-                  <Icon className="h-3.5 w-3.5" />{label}<ExternalLink className="h-3 w-3 opacity-50" />
-                </a>
-              ))}
-              <a href="https://github.com/sponsors/sudheerbhuvana/" target="_blank" rel="noopener noreferrer" className="ml-1 flex items-center gap-1.5 rounded-lg border border-primary/20 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10">
-                <Heart className="h-3.5 w-3.5" /> Donate
-              </a>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button onClick={() => setCmdOpen(true)} className="group flex h-9 items-center gap-2 rounded-lg border border-input bg-secondary/40 pl-2.5 pr-2 text-sm text-muted-foreground transition-colors hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Search className="h-4 w-4" />
-              <span className="hidden sm:inline">Search…</span>
-              <kbd className="ml-2 hidden items-center gap-0.5 rounded border border-border bg-background px-1.5 font-mono text-[10px] text-muted-foreground sm:flex"><CommandIcon className="h-3 w-3" />K</kbd>
-            </button>
-            <Popover>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <PopoverTrigger className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <Bell className="h-5 w-5" />
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
-                  </PopoverTrigger>
-                </TooltipTrigger>
-                <TooltipContent>Notifications</TooltipContent>
-              </Tooltip>
-              <PopoverContent align="end" className="w-80 p-0">
-                <div className="border-b border-border px-4 py-3"><p className="text-sm font-semibold text-foreground">Notifications</p></div>
-                <div className="px-4 py-8 text-center text-sm text-muted-foreground">You're all caught up.</div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </header>
-
-        <main id="main-content" className="flex-1 px-4 py-6 md:px-6 lg:px-8">{children}</main>
-
-        <footer className="shrink-0 border-t border-border py-4 text-center">
-          <div className="flex items-center justify-center gap-2 opacity-60 transition-opacity hover:opacity-100">
-            <span className="text-xs text-muted-foreground">A project by</span>
-            <a href="https://stackryze.com" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-1.5">
-              <img src="/stackryze_logo_white.png" alt="Stackryze" className="h-4 w-auto" />
-              <span className="text-xs font-semibold text-foreground transition-colors group-hover:text-primary">Stackryze</span>
-            </a>
-          </div>
-        </footer>
+        <CommandMenu open={cmdOpen} onOpenChange={setCmdOpen} />
       </div>
-
-      <CommandMenu open={cmdOpen} onOpenChange={setCmdOpen} />
-    </div>
+    </AppUserContext.Provider>
   );
 }

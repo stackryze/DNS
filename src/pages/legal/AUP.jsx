@@ -4,11 +4,11 @@ import LegalLayout, { Section } from '../../components/LegalLayout';
 export default function AUP() {
   return (
     <LegalLayout title="Acceptable Use Policy" updated="February 19, 2026">
-      <p className="text-muted-foreground leading-relaxed">
+      <p className="leading-relaxed text-dim">
         This Acceptable Use Policy (the &ldquo;AUP&rdquo;) describes conduct that is prohibited when
         using Stackryze DNS. It exists to protect our users, our shared infrastructure, and the
         broader internet. This AUP is incorporated into and forms part of our{' '}
-        <Link to="/terms" className="text-primary hover:underline">
+        <Link to="/terms" className="text-term hover:underline">
           Terms of Service
         </Link>
         .
@@ -87,11 +87,11 @@ export default function AUP() {
         <p>
           If you believe a zone or account hosted on Stackryze DNS violates this policy, please
           report it. Visit our{' '}
-          <Link to="/abuse" className="text-primary hover:underline">
+          <Link to="/abuse" className="text-term hover:underline">
             Report Abuse
           </Link>{' '}
           page or email{' '}
-          <a href="mailto:abuse@stackryze.com" className="text-primary hover:underline">
+          <a href="mailto:abuse@stackryze.com" className="text-term hover:underline">
             abuse@stackryze.com
           </a>{' '}
           with the affected domain, supporting evidence, and timestamps.

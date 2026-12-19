@@ -4,7 +4,7 @@ import LegalLayout, { Section } from '../../components/LegalLayout';
 export default function Terms() {
   return (
     <LegalLayout title="Terms of Service" updated="February 19, 2026">
-      <p className="text-muted-foreground leading-relaxed">
+      <p className="leading-relaxed text-dim">
         These Terms of Service (the &ldquo;Terms&rdquo;) govern your access to and use of Stackryze
         DNS (the &ldquo;Service&rdquo;), a free, non-profit, open-source managed authoritative DNS
         platform. By using the Service you agree to these Terms. If you do not agree, do not use the
@@ -15,11 +15,11 @@ export default function Terms() {
         <p>
           By accessing, browsing, or using Stackryze DNS, you acknowledge that you have read,
           understood, and agree to be bound by these Terms and by our{' '}
-          <Link to="/privacy" className="text-primary hover:underline">
+          <Link to="/privacy" className="text-term hover:underline">
             Privacy Policy
           </Link>{' '}
           and{' '}
-          <Link to="/aup" className="text-primary hover:underline">
+          <Link to="/aup" className="text-term hover:underline">
             Acceptable Use Policy
           </Link>
           . These documents together form a binding agreement between you and Stackryze DNS.
@@ -53,7 +53,7 @@ export default function Terms() {
           at{' '}
           <a
             href="https://auth.stackryze.com"
-            className="text-primary hover:underline"
+            className="text-term hover:underline"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -72,7 +72,7 @@ export default function Terms() {
       <Section title="5. Acceptable Use">
         <p>
           Your use of the Service must comply with our{' '}
-          <Link to="/aup" className="text-primary hover:underline">
+          <Link to="/aup" className="text-term hover:underline">
             Acceptable Use Policy
           </Link>
           . Prohibited activity includes, without limitation, hosting DNS for malware, phishing,
@@ -121,7 +121,7 @@ export default function Terms() {
       <Section title="10. Contact">
         <p>
           Questions about these Terms can be sent to{' '}
-          <a href="mailto:legal@stackryze.com" className="text-primary hover:underline">
+          <a href="mailto:legal@stackryze.com" className="text-term hover:underline">
             legal@stackryze.com
           </a>
           .

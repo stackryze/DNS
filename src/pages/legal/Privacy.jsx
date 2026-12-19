@@ -3,7 +3,7 @@ import LegalLayout, { Section } from '../../components/LegalLayout';
 export default function Privacy() {
   return (
     <LegalLayout title="Privacy Policy" updated="February 19, 2026">
-      <p className="text-muted-foreground leading-relaxed">
+      <p className="leading-relaxed text-dim">
         This Privacy Policy explains what information Stackryze DNS collects, how we use it, and the
         choices you have. Stackryze DNS is a free, non-profit, open-source managed DNS service, and
         we aim to collect only what we need to operate the Service securely and reliably.
@@ -12,11 +12,11 @@ export default function Privacy() {
       <Section title="Information We Collect">
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <span className="text-foreground">Account information</span> — provided through our
+            <span className="text-paper">Account information</span> — provided through our
             single sign-on identity provider at{' '}
             <a
               href="https://auth.stackryze.com"
-              className="text-primary hover:underline"
+              className="text-term hover:underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -25,16 +25,16 @@ export default function Privacy() {
             , such as your email address, username, and authentication metadata.
           </li>
           <li>
-            <span className="text-foreground">Service data</span> — the DNS zones and records you
+            <span className="text-paper">Service data</span> — the DNS zones and records you
             create, edit, and delete, along with related configuration.
           </li>
           <li>
-            <span className="text-foreground">Query metadata &amp; logs</span> — operational logs
+            <span className="text-paper">Query metadata &amp; logs</span> — operational logs
             and aggregated query metadata used to diagnose issues, protect against abuse, and improve
             reliability.
           </li>
           <li>
-            <span className="text-foreground">Minimal analytics</span> — limited, privacy-respecting
+            <span className="text-paper">Minimal analytics</span> — limited, privacy-respecting
             usage statistics that help us understand overall product usage.
           </li>
         </ul>
@@ -52,7 +52,7 @@ export default function Privacy() {
       <Section title="Cookies & Session">
         <p>
           We use a strictly necessary session cookie named{' '}
-          <span className="font-mono text-foreground">dns.sid</span> to keep you signed in and
+          <span className="font-mono text-paper">dns.sid</span> to keep you signed in and
           maintain your authenticated session. This cookie is essential to the operation of the
           Service and is not used for advertising or cross-site tracking.
         </p>
@@ -108,7 +108,7 @@ export default function Privacy() {
       <Section title="Contact">
         <p>
           For privacy questions or to exercise your rights, contact us at{' '}
-          <a href="mailto:privacy@stackryze.com" className="text-primary hover:underline">
+          <a href="mailto:privacy@stackryze.com" className="text-term hover:underline">
             privacy@stackryze.com
           </a>
           .

@@ -368,7 +368,7 @@ export default function ZoneDetails() {
 
   const handleDeleteZone = async () => {
     setDeletingZone(true);
-    try { await deleteZone(id); toast.success('Zone deleted'); navigate('/dashboard'); }
+    try { await deleteZone(id); toast.success('Zone deleted'); navigate('/zones'); }
     catch (err) { toast.error('Failed to delete zone: ' + (err.response?.data?.error || err.message)); setDeletingZone(false); }
   };
 
@@ -387,7 +387,7 @@ export default function ZoneDetails() {
       <AlertCircle className="mb-4 h-10 w-10 text-destructive" />
       <h2 className="text-xl font-semibold text-foreground">Unable to load zone</h2>
       <p className="mt-2 text-muted-foreground">{error}</p>
-      <Button asChild variant="outline" className="mt-6"><Link to="/dashboard">Return to dashboard</Link></Button>
+      <Button asChild variant="outline" className="mt-6"><Link to="/zones">Back to zones</Link></Button>
     </div>
   );
   if (!zone) return <div className="mt-20 text-center text-foreground">Zone not found</div>;
@@ -401,10 +401,11 @@ export default function ZoneDetails() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" aria-label="Back to dashboard"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/zones" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" aria-label="Back to zones"><ArrowLeft className="h-4 w-4" /></Link>
           <div className="min-w-0">
-            <h1 className="truncate font-mono text-xl font-semibold text-foreground">{stripDot(zone.name)}</h1>
-            <div className="mt-1"><StatusBadge status={zone.status} /></div>
+            <p className="text-[13px] font-medium text-dim">Zone</p>
+            <h1 className="mt-0.5 truncate font-sans text-2xl font-semibold tracking-tight text-paper">{stripDot(zone.name)}</h1>
+            <div className="mt-1.5"><StatusBadge status={zone.status} /></div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
