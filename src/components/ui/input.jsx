@@ -5,7 +5,7 @@ export const Input = React.forwardRef(({ className, ...props }, ref) => (
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-lg border border-input bg-secondary/40 px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-9 w-full rounded-lg border border-input bg-white/[0.03] px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[border-color,background-color,box-shadow] duration-200 hover:border-white/20 focus:outline-none focus-visible:border-white/30 focus-visible:bg-white/[0.05] focus-visible:ring-4 focus-visible:ring-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}

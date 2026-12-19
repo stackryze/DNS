@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { KeyRound, Plus, Trash2, Copy, Check, Loader2, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { listTokens, createToken, revokeToken } from '../../services/api';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -66,7 +65,7 @@ export default function ApiTokens() {
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground"><KeyRound className="h-5 w-5 text-primary" /> API tokens</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">Programmatic access to your zones and records. See the <Link to="/api-docs" className="text-primary hover:underline">API docs <ExternalLink className="inline h-3 w-3" /></Link>.</p>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">Programmatic access to your zones and records. See the <a href="https://docs.stackryze.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">API docs <ExternalLink className="inline h-3 w-3" /></a>.</p>
         </div>
         <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" /> New token</Button>
       </div>

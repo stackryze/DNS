@@ -10,10 +10,10 @@ import { getDnssec, enableDnssec, disableDnssec } from '../../services/api';
 function DsField({ label, value }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2">
-      <div className="min-w-0">
+    <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5">
+      <div className="min-w-0 flex-1">
         <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-        <code className="block truncate font-mono text-xs text-foreground">{value}</code>
+        <code className="block break-all font-mono text-xs leading-relaxed text-foreground">{value}</code>
       </div>
       <button onClick={() => { navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1200); }} className="shrink-0 rounded p-1.5 text-muted-foreground hover:text-foreground">
         {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
@@ -66,7 +66,7 @@ export default function DnssecDialog({ open, onOpenChange, zoneId, zoneName }) {
         {loading ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>
         ) : (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
               <span className="text-sm text-foreground">Status</span>
               {secured ? <Badge variant="success"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Signed</Badge> : <Badge variant="secondary">Not signed</Badge>}

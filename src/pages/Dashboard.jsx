@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { getZones, createZone, cloneZone } from '../services/api';
+import { getZones, cloneZone } from '../services/api';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Globe, ArrowUpDown, Loader2, Search, Server, ShieldCheck, ShieldOff, Clock, ChevronRight, RotateCw, Inbox, MoreHorizontal, Copy } from 'lucide-react';
+import { Globe, ArrowUpDown, Loader2, Search, ChevronRight, RotateCw, Inbox, MoreHorizontal, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -10,7 +10,8 @@ import { Skeleton } from '../components/ui/skeleton';
 import { Label } from '../components/ui/label';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../components/ui/select';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
+import CreateZoneDialog from '../components/zone/CreateZoneDialog';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../components/ui/dropdown-menu';
 import { cn } from '../lib/utils';
 
@@ -25,70 +26,6 @@ const STATUS = {
 function StatusBadge({ status }) {
   const s = STATUS[status] || { label: status, variant: 'default', dot: 'bg-muted-foreground' };
   return <Badge variant={s.variant}><span className={cn('h-1.5 w-1.5 rounded-full', s.dot)} />{s.label}</Badge>;
-}
-
-function StatCard({ icon: Icon, label, value, tone, subtitle }) {
-  return (
-    <div className="panel flex items-center gap-3 rounded-xl p-4 md:gap-4 md:p-5">
-      <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg bg-secondary md:h-11 md:w-11', tone)}><Icon className="h-5 w-5" /></div>
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
-        <p className="font-display text-xl font-semibold text-foreground md:text-2xl">{value}</p>
-        {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
-      </div>
-    </div>
-  );
-}
-
-const DOMAIN_RE = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.[a-z0-9-]{1,63})+$/i;
-
-function CreateZoneDialog({ onCreated, remaining }) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [err, setErr] = useState('');
-
-  const submit = async (e) => {
-    e.preventDefault();
-    const value = name.trim().toLowerCase();
-    if (!DOMAIN_RE.test(value)) { setErr('Enter a valid domain, e.g. example.com'); return; }
-    setErr(''); setCreating(true);
-    try {
-      await createZone(value);
-      toast.success(`Zone “${value}” created`);
-      setName(''); setOpen(false); onCreated();
-    } catch (e2) {
-      toast.error('Failed to create zone: ' + (e2.response?.data?.error || e2.message));
-    } finally { setCreating(false); }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button data-add-zone disabled={remaining <= 0} title={remaining <= 0 ? 'Zone limit reached' : undefined}><Plus className="h-4 w-4" /> Add domain</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add a domain</DialogTitle>
-          <DialogDescription>Create a new DNS zone. You can verify ownership and add records right after.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="zone-name">Domain name</Label>
-            <div className="relative">
-              <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="zone-name" autoFocus placeholder="example.com" value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} className="pl-10 font-mono" aria-invalid={!!err} />
-            </div>
-            {err && <p className="text-xs text-destructive">{err}</p>}
-          </div>
-          <DialogFooter>
-            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-            <Button type="submit" disabled={creating}>{creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Create zone</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 function SortHeader({ label, active, onClick, className }) {
@@ -198,20 +135,23 @@ export default function Dashboard() {
   }, [zones, query, statusFilter, sort]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Domains</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Manage your zones and DNS records.</p>
+          <h2 className="font-sans text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[28px]">Zones</h2>
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
+            {loading ? 'Loading zones…' : (
+              <>
+                <span className="text-foreground">{counts.total}</span> of {limits.zoneLimit} zones used
+                <span className="mx-1.5 text-muted-foreground/40">·</span>
+                <span className="text-term">{counts.active}</span> active
+                {counts.pending > 0 && <><span className="mx-1.5 text-muted-foreground/40">·</span><span className="text-amber-500">{counts.pending}</span> pending</>}
+                {counts.suspended > 0 && <><span className="mx-1.5 text-muted-foreground/40">·</span><span className="text-destructive">{counts.suspended}</span> suspended</>}
+              </>
+            )}
+          </p>
         </div>
-        <CreateZoneDialog onCreated={fetchZones} remaining={limits.remainingZones ?? (limits.zoneLimit - zones.length)} />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        <StatCard icon={Server} label="Total zones" value={`${counts.total}/${limits.zoneLimit}`} tone="text-primary" subtitle={(limits.remainingZones ?? 0) > 0 ? `${limits.remainingZones} remaining` : 'Limit reached'} />
-        <StatCard icon={Clock} label="Pending" value={counts.pending} tone="text-warning" />
-        <StatCard icon={ShieldCheck} label="Active" value={counts.active} tone="text-success" />
-        <StatCard icon={ShieldOff} label="Suspended" value={counts.suspended} tone="text-destructive" />
+        <CreateZoneDialog size="sm" onCreated={fetchZones} remaining={limits.remainingZones ?? (limits.zoneLimit - zones.length)} className="h-8 gap-1.5 rounded-lg px-3" />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -241,7 +181,7 @@ export default function Dashboard() {
         <EmptyState hasZones={zones.length > 0} onClear={() => { setQuery(''); setStatusFilter('all'); }} />
       ) : (
         <>
-          <div className="panel hidden overflow-hidden rounded-xl md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-white/[0.08] bg-card/60 backdrop-blur-sm md:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -254,14 +194,21 @@ export default function Dashboard() {
               </TableHeader>
               <TableBody>
                 {visible.map((zone) => (
-                  <TableRow key={zone._id} className="cursor-pointer" onClick={() => navigate(`/zones/${zone._id}`)}>
-                    <TableCell className="font-mono font-medium text-foreground">{zone.name}</TableCell>
+                  <TableRow key={zone._id} className="group cursor-pointer hover:bg-white/[0.025]" onClick={() => navigate(`/zones/${zone._id}`)}>
+                    <TableCell className="py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-dim ring-1 ring-inset ring-line transition-colors duration-200 group-hover:text-paper">
+                          <Globe className="h-4 w-4" strokeWidth={1.7} />
+                        </span>
+                        <span className="font-medium text-paper">{zone.name.replace(/\.$/, '')}</span>
+                      </div>
+                    </TableCell>
                     <TableCell><StatusBadge status={zone.status} /></TableCell>
-                    <TableCell className="text-muted-foreground">{zone.records_count || 0}</TableCell>
-                    <TableCell className="text-muted-foreground">{new Date(zone.updatedAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">{zone.records_count || 0}</TableCell>
+                    <TableCell className="text-muted-foreground">{new Date(zone.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Zone actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                        <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Zone actions" className="opacity-60 group-hover:opacity-100 data-[state=open]:opacity-100"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onSelect={() => navigate(`/zones/${zone._id}`)}><ChevronRight /> Open zone</DropdownMenuItem>
                           <DropdownMenuItem onSelect={() => setCloneSource(zone)}><Copy /> Clone records…</DropdownMenuItem>
@@ -276,9 +223,9 @@ export default function Dashboard() {
 
           <div className="flex flex-col gap-3 md:hidden">
             {visible.map((zone) => (
-              <button key={zone._id} onClick={() => navigate(`/zones/${zone._id}`)} className="panel flex items-center justify-between gap-3 rounded-xl p-4 text-left transition-colors hover:border-border-strong">
+              <button key={zone._id} onClick={() => navigate(`/zones/${zone._id}`)} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-card/60 p-4 text-left transition-colors hover:border-line-strong">
                 <div className="min-w-0">
-                  <p className="truncate font-mono font-medium text-foreground">{zone.name}</p>
+                  <p className="truncate font-medium text-paper">{zone.name.replace(/\.$/, '')}</p>
                   <div className="mt-2 flex items-center gap-2"><StatusBadge status={zone.status} /><span className="text-xs text-muted-foreground">{zone.records_count || 0} records</span></div>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -295,7 +242,7 @@ export default function Dashboard() {
 
 function ZonesSkeleton() {
   return (
-    <div className="panel overflow-hidden rounded-xl">
+    <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-card/60">
       <div className="border-b border-border px-4 py-3"><Skeleton className="h-4 w-24" /></div>
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="flex items-center justify-between gap-4 border-b border-border px-4 py-4 last:border-0">

@@ -17,8 +17,8 @@ export default function Settings() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Account settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your profile and security preferences.</p>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-paper">Settings</h1>
+        <p className="mt-1 text-sm text-dim">Manage your profile, API tokens, and webhooks.</p>
       </div>
 
       <section className="panel rounded-xl p-6 md:p-8">

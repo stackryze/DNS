@@ -8,7 +8,7 @@ const LINKS = [
   { label: 'Features', href: '#features' },
   { label: 'Network', href: '#network' },
   { label: 'DNS Checker', to: '/dns-checker' },
-  { label: 'Docs', href: 'https://dns-docs.stackryze.com', external: true },
+  { label: 'Docs', href: 'https://docs.stackryze.com', external: true },
 ];
 
 export default function SiteHeader() {

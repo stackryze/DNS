@@ -83,7 +83,7 @@ export default function Landing() {
               <Reveal mount delay={0.18}>
                 <div className="mt-10 flex flex-wrap items-center gap-3">
                   <CTA to="/login">Start for free</CTA>
-                  <CTA href="https://dns-docs.stackryze.com" tone="glass">Read the docs</CTA>
+                  <CTA href="https://docs.stackryze.com" tone="glass">Read the docs</CTA>
                 </div>
               </Reveal>
               <Reveal mount delay={0.24}>

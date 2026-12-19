@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Activity, Gauge, Globe2, Loader2, RefreshCw, ShieldCheck, ShieldAlert, Copy, Check } from 'lucide-react';
+import { Activity, Loader2, RefreshCw, ShieldCheck, ShieldAlert, Globe2, Copy, Check } from 'lucide-react';
 import { getEdgeOverview, getEdgeMetrics } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -103,10 +103,10 @@ export default function Edge() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground"><Gauge className="h-6 w-6 text-primary" /> Edge monitoring</h1>
-          <p className="mt-1 text-sm text-muted-foreground">DNS latency and target health from your own regions.</p>
+          <h1 className="font-sans text-2xl font-semibold tracking-tight text-paper">Edge monitoring</h1>
+          <p className="mt-1 text-sm text-dim">DNS latency and target health from your own regions.</p>
         </div>
         <Button variant="outline" onClick={load}><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Refresh</Button>
       </div>
@@ -118,10 +118,16 @@ export default function Edge() {
       ) : (
         <>
           {regions.length > 1 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="Filter by region" className="flex flex-wrap gap-3">
               {['all', ...regions].map((r) => (
-                <button key={r} onClick={() => setRegion(r)} className={cn('rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors', region === r ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground')}>
-                  {r === 'all' ? 'All regions' : r}
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={region === r}
+                  onClick={() => setRegion(r)}
+                  className={cn('lp-tab-btn cursor-pointer text-sm font-medium', region === r && 'is-active')}
+                >
+                  <span>{r === 'all' ? 'All regions' : r}</span>
                 </button>
               ))}
             </div>
@@ -142,7 +148,7 @@ export default function Edge() {
                     <span className="truncate font-mono text-sm font-medium text-foreground">{item.zoneName}</span>
                     <Badge variant={st.tone}><span className={cn('h-1.5 w-1.5 rounded-full', st.dot)} />{st.label}</Badge>
                   </div>
-                  <div className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">{item.region}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{item.region}</div>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                     <div><div className="font-display text-lg font-bold text-foreground">{Math.round(item.latencyP50)}<span className="text-xs text-muted-foreground">ms</span></div><div className="text-[10px] text-muted-foreground">p50</div></div>
                     <div><div className="font-display text-lg font-bold text-foreground">{Math.round(item.latencyP95)}<span className="text-xs text-muted-foreground">ms</span></div><div className="text-[10px] text-muted-foreground">p95</div></div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Activity, Settings as SettingsIcon, Plus, Globe, LogOut, ExternalLink, FileText, CornerDownLeft } from 'lucide-react';
+import { LayoutDashboard, Activity, Radar, Server, Settings as SettingsIcon, Plus, Globe, LogOut, ExternalLink, FileText, CornerDownLeft } from 'lucide-react';
 import { getZones } from '../services/api';
 import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from './ui/command';
 
@@ -28,8 +28,10 @@ export default function CommandMenu({ open, onOpenChange }) {
         <CommandEmpty>No results found.</CommandEmpty>
 
         <CommandGroup heading="Navigation">
-          <CommandItem onSelect={() => run(() => navigate('/dashboard'))}><LayoutDashboard /> Dashboard</CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/dashboard'))}><LayoutDashboard /> Overview</CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/zones'))}><Server /> Zones</CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/dns-checker'))}><Activity /> DNS Checker</CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/edge'))}><Radar /> Edge Monitoring</CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/settings'))}><SettingsIcon /> Settings</CommandItem>
         </CommandGroup>
 
@@ -58,7 +60,7 @@ export default function CommandMenu({ open, onOpenChange }) {
         <CommandSeparator />
 
         <CommandGroup heading="Resources">
-          <CommandItem onSelect={() => run(() => window.open('https://dns-docs.stackryze.com', '_blank', 'noopener'))}>
+          <CommandItem onSelect={() => run(() => window.open('https://docs.stackryze.com', '_blank', 'noopener'))}>
             <FileText /> Documentation <ExternalLink className="ml-auto h-3.5 w-3.5" />
           </CommandItem>
           <CommandItem onSelect={() => run(() => window.open('https://status.stackryze.com', '_blank', 'noopener'))}>
