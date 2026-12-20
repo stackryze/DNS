@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Btn, Reveal } from './primitives';
+import { useSession } from './use-session';
 
 const FILTERS = ['All', 'Setup', 'Email'];
 const ROW_SPRING = { type: 'spring', duration: 0.48, bounce: 0.24 };
@@ -51,6 +52,7 @@ const OPS_ITEMS = [
 ];
 
 export default function FeatureIndex() {
+  const authed = useSession();
   const [filter, setFilter] = useState('All');
   const [reduceMotion, setReduceMotion] = useState(
     () =>
@@ -85,7 +87,7 @@ export default function FeatureIndex() {
               </h2>
             </div>
 
-            <Btn to="/login" size="sm" variant="solid" className="shrink-0 self-start sm:self-end">
+            <Btn to={authed ? '/dashboard' : '/login'} size="sm" variant="solid" className="shrink-0 self-start sm:self-end">
               Open dashboard
             </Btn>
           </div>

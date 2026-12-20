@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, CalendarClock, Check, Pause, Play, Rocket, ShieldCheck, Webhook } from 'lucide-react';
 import { SectionHead, useInView } from './primitives';
+import { useSession } from './use-session';
 
 const AUTO_ADVANCE_MS = 4000;
 const PANEL_SPRING = { type: 'spring', duration: 0.62, bounce: 0.28 };
@@ -64,6 +65,7 @@ const TABS = [
 ];
 
 export default function Capabilities() {
+  const authed = useSession();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -209,10 +211,10 @@ export default function Capabilities() {
                   <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-dim">{tab.body}</p>
                 </motion.div>
                 <Link
-                  to="/login"
+                  to={authed ? '/dashboard' : '/login'}
                   className="lp-try-btn"
                 >
-                  <span>Try it free</span>
+                  <span>{authed ? 'Open dashboard' : 'Try it free'}</span>
                   <ArrowUpRight aria-hidden="true" className="lp-try-arrow h-3.5 w-3.5" strokeWidth={2} />
                 </Link>
               </div>

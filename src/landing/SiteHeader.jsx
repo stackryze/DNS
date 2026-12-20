@@ -4,8 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { Btn, ExternalLink } from './primitives';
 import { DOCS_URL } from './data';
 import LogoMark from '../components/app/LogoMark';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+import { useSession } from './use-session';
 
 const LINKS = [
   { label: 'Features', to: '/#features' },
@@ -23,20 +22,7 @@ function NavItem({ link, className, onClick }) {
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(() => (typeof window !== 'undefined' ? window.scrollY > 64 : false));
-  const [authed, setAuthed] = useState(() => localStorage.getItem('sr_auth') === '1');
-
-  useEffect(() => {
-    let alive = true;
-    fetch(`${API_URL}/auth/me`, { credentials: 'include' })
-      .then((r) => {
-        if (!alive) return;
-        setAuthed(r.ok);
-        if (r.ok) localStorage.setItem('sr_auth', '1');
-        else localStorage.removeItem('sr_auth');
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
+  const authed = useSession();
 
   useEffect(() => {
     let rafId = 0;
@@ -83,13 +69,19 @@ export default function SiteHeader() {
           </nav>
 
           <div className="hidden items-center justify-self-end gap-2 md:flex">
-            <Link
-              to="/login"
-              className="whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium text-dim transition-colors hover:bg-white/[0.05] hover:text-paper"
-            >
-              Sign in
-            </Link>
-            <Btn to={authed ? '/dashboard' : '/login'} size="sm" icon={false}>Get started</Btn>
+            {authed ? (
+              <Btn to="/dashboard" size="sm" icon={false}>Dashboard</Btn>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium text-dim transition-colors hover:bg-white/[0.05] hover:text-paper"
+                >
+                  Sign in
+                </Link>
+                <Btn to="/login" size="sm" icon={false}>Get started</Btn>
+              </>
+            )}
           </div>
 
           <button
@@ -120,8 +112,14 @@ export default function SiteHeader() {
                 />
               ))}
               <div className="flex gap-2 py-4">
-                <Btn to="/login" size="sm" variant="ghost" icon={false} className="flex-1 justify-center">Sign in</Btn>
-                <Btn to={authed ? '/dashboard' : '/login'} size="sm" className="flex-1 justify-center">Get started</Btn>
+                {authed ? (
+                  <Btn to="/dashboard" size="sm" className="flex-1 justify-center">Dashboard</Btn>
+                ) : (
+                  <>
+                    <Btn to="/login" size="sm" variant="ghost" icon={false} className="flex-1 justify-center">Sign in</Btn>
+                    <Btn to="/login" size="sm" className="flex-1 justify-center">Get started</Btn>
+                  </>
+                )}
               </div>
             </div>
           </nav>

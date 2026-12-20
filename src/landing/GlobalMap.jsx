@@ -3,6 +3,7 @@ import { createMap } from 'svg-dotted-map';
 import { Btn, Reveal, useInView } from './primitives';
 import { POPS } from './data';
 import Quickstart from './Quickstart';
+import { useSession } from './use-session';
 
 const W = 200;
 const H = 100;
@@ -63,6 +64,7 @@ function DotMatrix({ filter, focus }) {
 }
 
 export default function GlobalMap() {
+  const authed = useSession();
   const [filter, setFilter] = useState('All');
   const [tick, setTick] = useState(0);
   const [mapRef, inView] = useInView({ rootMargin: '300px' });
@@ -131,7 +133,7 @@ export default function GlobalMap() {
                   <p className="text-xs text-dim">Nameserver · {pop.city}</p>
                   <p key={pop.ns} className="lp-hero-in mt-1 font-mono text-xl font-medium tracking-tight text-paper sm:text-2xl">{pop.ns}</p>
                 </div>
-                <Btn to="/login" size="sm" icon={false}>Start for free</Btn>
+                <Btn to={authed ? '/dashboard' : '/login'} size="sm" icon={false}>{authed ? 'Go to dashboard' : 'Start for free'}</Btn>
               </div>
             </div>
           </div>
