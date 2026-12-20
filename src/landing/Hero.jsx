@@ -2,10 +2,12 @@ import React from 'react';
 import { Btn } from './primitives';
 import { DOCS_URL } from './data';
 import DitherShader from './DitherShader';
+import { useSession } from './use-session';
 
 const HERO_DITHER_PALETTE = ['#07080c', '#0f1624', '#182740', '#253f69', '#3b6ca8'];
 
 export default function Hero() {
+  const authed = useSession();
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden border-b border-white/[0.07] pt-[4.5rem]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-background">
@@ -63,7 +65,7 @@ export default function Hero() {
           className="lp-hero-in mt-10 flex flex-wrap items-center justify-center gap-3"
           style={{ '--d': '210ms' }}
         >
-          <Btn to="/login" icon={false}>Start for free</Btn>
+          <Btn to={authed ? '/dashboard' : '/login'} icon={false}>{authed ? 'Go to dashboard' : 'Start for free'}</Btn>
           <Btn href={DOCS_URL} variant="ghost">Read the docs</Btn>
         </div>
       </div>
