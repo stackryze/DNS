@@ -491,7 +491,7 @@ export default function ZoneDetails() {
 
       {isSuspended && (
         <Callout tone="destructive" icon={ShieldOff} title="Zone suspended">
-          <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{stripDot(zone.name)}</span> has been suspended by an administrator. Your DNS records are safe. Think this is an error? <a href="mailto:support@stackryze.com" className="text-primary hover:underline">Contact support</a>.</p>
+          <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{stripDot(zone.name)}</span> has been suspended by an administrator. Your DNS records are safe. Think this is an error? <a href="https://auth.stackryze.com/en/account/support" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Open a support ticket</a>.</p>
         </Callout>
       )}
 
