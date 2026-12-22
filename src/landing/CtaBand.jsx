@@ -2,8 +2,10 @@ import React from 'react';
 import { Github } from 'lucide-react';
 import { Btn, ExternalLink, Reveal } from './primitives';
 import { GITHUB_URL } from './data';
+import { useSession } from './use-session';
 
 export default function CtaBand() {
+  const authed = useSession();
   return (
     <section aria-labelledby="cta-title" className="lp-hatch-dark relative overflow-hidden bg-term text-ink">
       <div className="lp-container grid gap-10 py-20 lg:grid-cols-12 lg:items-center lg:py-28">
@@ -16,7 +18,9 @@ export default function CtaBand() {
           </p>
         </Reveal>
         <Reveal delay={100} className="flex w-full flex-col items-stretch gap-3 lg:col-span-4 lg:items-end">
-          <Btn to="/login" variant="dark" className="w-full justify-center lg:w-72">Start for free</Btn>
+          <Btn to={authed ? '/dashboard' : '/login'} variant="dark" className="w-full justify-center lg:w-72">
+            {authed ? 'Go to dashboard' : 'Start for free'}
+          </Btn>
           <ExternalLink
             href={GITHUB_URL}
             className="inline-flex h-12 w-full items-center justify-center gap-2.5 whitespace-nowrap border border-ink/40 px-5 font-mono text-[13px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink/10 active:translate-y-px lg:w-72"
