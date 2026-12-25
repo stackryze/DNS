@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Loader2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Loader2, X } from 'lucide-react';
 import { getMe } from '../services/api';
 import LogoMark from '../components/app/LogoMark';
 
@@ -94,6 +94,14 @@ export default function Auth() {
 
   return (
     <div className="app-aurora relative flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-12 text-foreground antialiased">
+      <Link
+        to="/"
+        className="absolute left-5 top-5 inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card/60 px-3 text-xs font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:bg-accent hover:text-foreground sm:left-8 sm:top-6"
+      >
+        <ArrowLeft className="size-3.5" aria-hidden="true" />
+        Back
+      </Link>
+
       <Link to="/" className="mb-9 flex items-center gap-2.5">
         <LogoMark className="size-7 text-foreground" />
         <span className="font-serif-display text-xl tracking-[-0.03em] text-foreground">
